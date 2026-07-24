@@ -1,0 +1,47 @@
+name: Calendly Monitor
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calendly-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run monitor
+        env:
+          CALENDLY_EVENT_TYPE_UUID: d562093b-a81d-45ed-9a04-434e0bb5974a
+          CALENDLY_SCHEDULING_LINK_UUID: 2jn-4tq-nkw
+          CALENDLY_TIMEZONE: Asia/Baghdad
+          CALENDLY_BOOKING_URL: https://calendly.com/salla-community/partner-s-app-review
+          LOOKAHEAD_DAYS: "21"
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+        run: python monitor.py
+
+      - name: Persist dedupe state
+        run: |
+          if [ -n "$(git status --porcelain notified_slots.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add notified_slots.json
+            git commit -m "chore: update notified slots state"
+            git push
+          fi
