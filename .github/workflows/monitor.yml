@@ -30,7 +30,7 @@ jobs:
           CALENDLY_SCHEDULING_LINK_UUID: 2jn-4tq-nkw
           CALENDLY_TIMEZONE: Asia/Baghdad
           CALENDLY_BOOKING_URL: https://calendly.com/salla-community/partner-s-app-review
-          LOOKAHEAD_DAYS: "45"
+          LOOKAHEAD_DAYS: "21"
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
